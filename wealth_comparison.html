@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Wealth Gap: Americans vs. Celebrities</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --card: #161616;
+    --border: #2a2a2a;
+    --text: #e8e8e8;
+    --muted: #666;
+    --avg: #22c55e;
+    --retire: #f59e0b;
+    --celeb: #e879f9;
+    --red: #ef4444;
+    --blue: #60a5fa;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Mono', monospace;
+    padding: 40px 20px 80px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(26px, 5vw, 52px);
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+
+  .header h1 span {
+    color: var(--celeb);
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+
+  /* SUMMARY CARDS */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto 56px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .card.avg::before { background: var(--avg); }
+  .card.retire::before { background: var(--retire); }
+  .card.celeb::before { background: var(--celeb); }
+
+  .card-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .card.avg .card-label { color: var(--avg); }
+  .card.retire .card-label { color: var(--retire); }
+  .card.celeb .card-label { color: var(--celeb); }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .stat-row:last-child { border-bottom: none; }
+
+  .stat-label { color: var(--muted); }
+  .stat-value { font-weight: 500; color: var(--text); }
+
+  .stat-value.big { font-size: 15px; color: #fff; }
+
+  /* VISUAL BAR COMPARISON */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .section-sub {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 36px;
+  }
+
+  .chart-container {
+    max-width: 1100px;
+    margin: 0 auto 64px;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 200px 1fr 120px;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+
+  .bar-label {
+    font-size: 12px;
+    color: var(--text);
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .bar-label small {
+    display: block;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .bar-track {
+    background: rgba(255,255,255,0.04);
+    border-radius: 4px;
+    height: 22px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s ease;
+    position: relative;
+  }
+
+  .bar-value {
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  /* Reference lines on chart */
+  .chart-wrapper {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto 64px;
+  }
+
+  /* NET WORTH COMPARISON TABLE */
+  .nw-table-wrap {
+    max-width: 1100px;
+    margin: 0 auto 60px;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead tr {
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid #333;
+  }
+
+  th {
+    padding: 14px 16px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+  }
+
+  td {
+    padding: 13px 16px;
+    font-size: 12px;
+    border-bottom: 1px solid #1e1e1e;
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .name-cell { font-weight: 500; color: #f1f5f9; }
+  .name-cell small { display: block; font-size: 10px; color: var(--muted); }
+
+  .nw-val { color: var(--celeb); font-weight: 500; }
+  .home-val { color: #34d399; }
+
+  .ratio-pill {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 500;
+    background: rgba(239,68,68,0.12);
+    color: #f87171;
+    white-space: nowrap;
+  }
+
+  .avg-row td {
+    background: rgba(34,197,94,0.05);
+    color: var(--avg);
+    font-weight: 500;
+  }
+
+  .retire-row td {
+    background: rgba(245,158,11,0.05);
+    color: var(--retire);
+    font-weight: 500;
+  }
+
+  .disclaimer {
+    max-width: 900px;
+    margin: 0 auto;
+    text-align: center;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+  }
+
+  @media (max-width: 600px) {
+    .bar-row { grid-template-columns: 140px 1fr 80px; }
+    .bar-label { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>The Wealth Gap<br><span>Americans vs. Left-Leaning Celebrities</span></h1>
+  <p>Annual Income · Net Worth · Home Value — A Side-by-Side Comparison</p>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="dot" style="background:var(--avg)"></div> Avg. American Family</div>
+  <div class="legend-item"><div class="dot" style="background:var(--retire)"></div> Retired 60+ American</div>
+  <div class="legend-item"><div class="dot" style="background:var(--celeb)"></div> Celebrity (Avg. of Top 20)</div>
+</div>
+
+<!-- SUMMARY CARDS -->
+<div class="summary-grid">
+  <div class="card avg">
+    <div class="card-label">Average American Family</div>
+    <div class="card-title">Working Household</div>
+    <div class="stat-row"><span class="stat-label">Median Household Income</span><span class="stat-value big">$83,730</span></div>
+    <div class="stat-row"><span class="stat-label">Average Household Income</span><span class="stat-value">$121,000</span></div>
+    <div class="stat-row"><span class="stat-label">Median Home Value (US)</span><span class="stat-value">~$420,000</span></div>
+    <div class="stat-row"><span class="stat-label">Median Net Worth</span><span class="stat-value">~$192,700</span></div>
+    <div class="stat-row"><span class="stat-label">Source</span><span class="stat-value" style="color:var(--muted);font-size:10px">US Census Bureau 2024</span></div>
+  </div>
+
+  <div class="card retire">
+    <div class="card-label">Retired American (Age 60+)</div>
+    <div class="card-title">Senior Household</div>
+    <div class="stat-row"><span class="stat-label">Median Household Income (65+)</span><span class="stat-value big">~$54,710</span></div>
+    <div class="stat-row"><span class="stat-label">Ages 65–69 Median</span><span class="stat-value">$59,430</span></div>
+    <div class="stat-row"><span class="stat-label">Ages 70–74 Median</span><span class="stat-value">$55,990</span></div>
+    <div class="stat-row"><span class="stat-label">Ages 75+ Median</span><span class="stat-value">$41,060</span></div>
+    <div class="stat-row"><span class="stat-label">Avg. Social Security (monthly)</span><span class="stat-value">$1,907</span></div>
+    <div class="stat-row"><span class="stat-label">Fully Retired Median Income</span><span class="stat-value" style="color:#f87171">$24,190</span></div>
+  </div>
+
+  <div class="card celeb">
+    <div class="card-label">Celebrity Average (Top 20 List)</div>
+    <div class="card-title">Left-Leaning A-Listers</div>
+    <div class="stat-row"><span class="stat-label">Average Net Worth</span><span class="stat-value big">~$836M</span></div>
+    <div class="stat-row"><span class="stat-label">Lowest Net Worth (List)</span><span class="stat-value">$40M</span></div>
+    <div class="stat-row"><span class="stat-label">Highest Net Worth (List)</span><span class="stat-value">$4.7B</span></div>
+    <div class="stat-row"><span class="stat-label">Average Home Value</span><span class="stat-value">~$28.5M</span></div>
+    <div class="stat-row"><span class="stat-label">Highest Home Value (List)</span><span class="stat-value">$100M (Cher)</span></div>
+  </div>
+</div>
+
+<!-- INCOME BAR CHART -->
+<div class="section-title">Annual Income Comparison</div>
+<div class="section-sub">Median figures — log scale shown for visibility</div>
+
+<div class="chart-container" id="income-chart"></div>
+
+<!-- NET WORTH BAR CHART -->
+<div class="section-title">Net Worth Comparison</div>
+<div class="section-sub">Celebrity net worth vs. the average American household</div>
+<div class="chart-container" id="nw-chart"></div>
+
+<!-- FULL TABLE -->
+<div class="section-title">Full Breakdown</div>
+<div class="section-sub">Celebrity net worth vs. American income benchmarks</div>
+
+<div class="nw-table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name / Group</th>
+        <th>Annual Income / Net Worth</th>
+        <th>Primary Home Value</th>
+        <th>Net Worth ÷ Avg Family Income</th>
+      </tr>
+    </thead>
+    <tbody id="main-table"></tbody>
+  </table>
+</div>
+
+<div class="disclaimer">
+  ⚠ All figures are estimates from publicly available sources. Celebrity net worths from Forbes; American income data from U.S. Census Bureau 2024 & Bureau of Labor Statistics. Home values from Zillow/public records. 
+  Median household income: <strong style="color:#e8e8e8">$83,730</strong> (Census 2024) · Median retired (65+) household income: <strong style="color:#e8e8e8">~$54,710</strong> (CPS 2024) · Fully retired median: <strong style="color:#e8e8e8">$24,190</strong>
+</div>
+
+<script>
+// ---- DATA ----
+const celebrities = [
+  { name: "Steven Spielberg", job: "Director", nw: 4700, home: 25 },
+  { name: "Jay-Z", job: "Rapper/Entrepreneur", nw: 2500, home: 88 },
+  { name: "Oprah Winfrey", job: "Media Mogul", nw: 2800, home: 90 },
+  { name: "LeBron James", job: "NBA Star", nw: 1200, home: 37 },
+  { name: "Taylor Swift", job: "Singer/Songwriter", nw: 1100, home: 30 },
+  { name: "Beyoncé", job: "Singer", nw: 500, home: 88 },
+  { name: "George Clooney", job: "Actor/Director", nw: 500, home: 13 },
+  { name: "Robert De Niro", job: "Actor", nw: 500, home: 12.5 },
+  { name: "Will Smith", job: "Actor/Producer", nw: 350, home: 42 },
+  { name: "Barbra Streisand", job: "Singer/Actress", nw: 400, home: 15 },
+  { name: "Samuel L. Jackson", job: "Actor", nw: 250, home: 17 },
+  { name: "Katy Perry", job: "Singer", nw: 330, home: 14.2 },
+  { name: "Lady Gaga", job: "Singer/Actress", nw: 320, home: 22 },
+  { name: "Rosie O'Donnell", job: "Comedian/Host", nw: 120, home: 5 },
+  { name: "John Legend", job: "Singer/Producer", nw: 75, home: 17.5 },
+  { name: "Chrissy Teigen", job: "Model/TV Personality", nw: 75, home: 17.5 },
+  { name: "Whoopi Goldberg", job: "Actress/Host", nw: 60, home: 5 },
+  { name: "Kerry Washington", job: "Actress", nw: 50, home: 6.5 },
+  { name: "Mark Ruffalo", job: "Actor/Activist", nw: 40, home: 3.5 },
+  { name: "Cher", job: "Singer/Actress", nw: 360, home: 100 },
+];
+
+const avgFamilyIncome = 83730;
+const retiredMedian = 54710;
+const retiredFullyMedian = 24190;
+
+// ---- INCOME BAR CHART ----
+const incomeData = [
+  { label: "Fully Retired (65+)", sub: "Median — no work income", value: retiredFullyMedian, color: "var(--retire)", opacity: 0.6 },
+  { label: "Retired Household (65+)", sub: "All income sources, median", value: retiredMedian, color: "var(--retire)", opacity: 1 },
+  { label: "Avg American Family", sub: "Median household income 2024", value: avgFamilyIncome, color: "var(--avg)", opacity: 1 },
+  { label: "Mark Ruffalo (lowest)", sub: "Estimated annual earnings", value: 5000000, color: "var(--celeb)", opacity: 0.55 },
+  { label: "Whoopi Goldberg", sub: "Estimated annual earnings", value: 8000000, color: "var(--celeb)", opacity: 0.65 },
+  { label: "Samuel L. Jackson", sub: "Estimated annual earnings", value: 20000000, color: "var(--celeb)", opacity: 0.75 },
+  { label: "LeBron James", sub: "Estimated annual earnings", value: 128000000, color: "var(--celeb)", opacity: 0.85 },
+  { label: "Jay-Z (highest)", sub: "Estimated annual earnings", value: 150000000, color: "var(--celeb)", opacity: 1 },
+];
+
+const maxIncome = 150000000;
+
+const incomeChart = document.getElementById('income-chart');
+incomeData.forEach(d => {
+  const pct = Math.pow(d.value / maxIncome, 0.35) * 100; // compress scale
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  row.innerHTML = `
+    <div class="bar-label">${d.label}<small>${d.sub}</small></div>
+    <div class="bar-track">
+      <div class="bar-fill" style="width:${pct}%;background:${d.color};opacity:${d.opacity}"></div>
+    </div>
+    <div class="bar-value">${d.value >= 1000000 ? '$' + (d.value/1000000).toFixed(1) + 'M' : '$' + d.value.toLocaleString()}</div>
+  `;
+  incomeChart.appendChild(row);
+});
+
+// ---- NET WORTH BAR CHART ----
+const maxNW = 4700;
+const nwChart = document.getElementById('nw-chart');
+
+// Benchmarks first
+[
+  { label: "Avg American Family", sub: "Median net worth", value: 0.1927, color: "var(--avg)" },
+  { label: "Retired (65+) Household", sub: "Median net worth", value: 0.409, color: "var(--retire)" },
+].forEach(d => {
+  const pct = Math.pow(d.value / maxNW, 0.28) * 100;
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  row.innerHTML = `
+    <div class="bar-label">${d.label}<small>${d.sub}</small></div>
+    <div class="bar-track">
+      <div class="bar-fill" style="width:${pct}%;background:${d.color}"></div>
+    </div>
+    <div class="bar-value">$${(d.value * 1000).toLocaleString()}K</div>
+  `;
+  nwChart.appendChild(row);
+});
+
+// Sort celebs by nw descending
+[...celebrities].sort((a,b) => b.nw - a.nw).forEach(d => {
+  const pct = Math.pow(d.nw / maxNW, 0.28) * 100;
+  const row = document.createElement('div');
+  row.className = 'bar-row';
+  row.innerHTML = `
+    <div class="bar-label">${d.name}<small>${d.job}</small></div>
+    <div class="bar-track">
+      <div class="bar-fill" style="width:${pct}%;background:var(--celeb);opacity:0.75"></div>
+    </div>
+    <div class="bar-value">$${d.nw >= 1000 ? (d.nw/1000).toFixed(1)+'B' : d.nw+'M'}</div>
+  `;
+  nwChart.appendChild(row);
+});
+
+// ---- MAIN TABLE ----
+const tbody = document.getElementById('main-table');
+
+// Benchmark rows
+[
+  { label: "⬤ Average American Family", sub: "Median household income 2024", income: "$83,730 / yr", home: "~$420,000", ratio: "1×", cls: "avg-row" },
+  { label: "⬤ Retired Household (65+)", sub: "Median income — all sources", income: "$54,710 / yr", home: "~$250,000", ratio: "0.65×", cls: "retire-row" },
+  { label: "⬤ Fully Retired (65+)", sub: "No work income, median", income: "$24,190 / yr", home: "~$250,000", ratio: "0.29×", cls: "retire-row" },
+].forEach((r, i) => {
+  const tr = document.createElement('tr');
+  tr.className = r.cls;
+  tr.innerHTML = `<td>—</td><td class="name-cell">${r.label}<small>${r.sub}</small></td><td>${r.income}</td><td>${r.home}</td><td>—</td>`;
+  tbody.appendChild(tr);
+});
+
+// Separator
+const sep = document.createElement('tr');
+sep.innerHTML = `<td colspan="5" style="padding:4px 16px;background:#1a1a1a;font-size:10px;color:#555;letter-spacing:2px;text-transform:uppercase">CELEBRITIES (Net Worth)</td>`;
+tbody.appendChild(sep);
+
+[...celebrities].sort((a,b) => b.nw - a.nw).forEach((d, i) => {
+  const ratio = Math.round((d.nw * 1000000) / avgFamilyIncome);
+  const ratioStr = ratio >= 1000 ? (ratio/1000).toFixed(1)+'K×' : ratio.toLocaleString()+'×';
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="color:#444;font-size:13px">${i+1}</td>
+    <td class="name-cell">${d.name}<small>${d.job}</small></td>
+    <td class="nw-val">${d.nw >= 1000 ? '$'+(d.nw/1000).toFixed(1)+'B' : '$'+d.nw+'M'} net worth</td>
+    <td class="home-val">$${d.home}M</td>
+    <td><span class="ratio-pill">${ratioStr} avg income</span></td>
+  `;
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>

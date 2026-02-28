@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Celebrity Giving vs. Keeping</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --card: #ffffff;
+    --dark: #1a1a2e;
+    --give: #16a34a;
+    --give-light: #dcfce7;
+    --keep: #dc2626;
+    --keep-light: #fee2e2;
+    --home: #7c3aed;
+    --home-light: #ede9fe;
+    --border: #e5e0d8;
+    --muted: #9ca3af;
+    --text: #1f2937;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    padding: 48px 20px 80px;
+  }
+
+  .header {
+    max-width: 1100px;
+    margin: 0 auto 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(40px, 8vw, 90px);
+    letter-spacing: 2px;
+    color: var(--dark);
+    line-height: 0.95;
+    margin-bottom: 16px;
+  }
+
+  .header h1 span.give { color: var(--give); }
+  .header h1 span.keep { color: var(--keep); }
+
+  .header p {
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 400;
+    max-width: 600px;
+    line-height: 1.6;
+  }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .swatch {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  /* SUMMARY BOXES */
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto 52px;
+  }
+
+  .sbox {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    border-top: 4px solid;
+  }
+
+  .sbox.give { border-top-color: var(--give); }
+  .sbox.keep { border-top-color: var(--keep); }
+  .sbox.home { border-top-color: var(--home); }
+  .sbox.context { border-top-color: #f59e0b; }
+
+  .sbox-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .sbox.give .sbox-label { color: var(--give); }
+  .sbox.keep .sbox-label { color: var(--keep); }
+  .sbox.home .sbox-label { color: var(--home); }
+  .sbox.context .sbox-label { color: #d97706; }
+
+  .sbox-val {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 1px;
+    color: var(--dark);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .sbox-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* MAIN CHART SECTION */
+  .section-heading {
+    max-width: 1100px;
+    margin: 0 auto 12px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 32px;
+    letter-spacing: 2px;
+    color: var(--dark);
+  }
+
+  .section-sub {
+    max-width: 1100px;
+    margin: 0 auto 28px;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* TABLE */
+  .table-wrap {
+    max-width: 1100px;
+    margin: 0 auto 60px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead {
+    background: var(--dark);
+    color: #fff;
+  }
+
+  th {
+    padding: 14px 16px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    text-align: left;
+  }
+
+  td {
+    padding: 16px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: middle;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: #faf9f7; }
+
+  .name { font-weight: 700; color: var(--dark); font-size: 14px; }
+  .job { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .nw-val { font-weight: 700; color: var(--dark); }
+
+  /* Stacked bar */
+  .bar-stack {
+    display: flex;
+    height: 28px;
+    border-radius: 6px;
+    overflow: hidden;
+    min-width: 120px;
+    gap: 2px;
+  }
+
+  .bar-give { background: var(--give); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; transition: width 0.4s; min-width: 0; overflow: hidden; }
+  .bar-home { background: var(--home); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; transition: width 0.4s; min-width: 0; overflow: hidden; }
+  .bar-keep { background: var(--keep); display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; transition: width 0.4s; flex: 1; overflow: hidden; }
+
+  .pct-give { color: var(--give); font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .pct-keep { color: var(--keep); font-weight: 700; font-size: 13px; white-space: nowrap; }
+  .foundation { font-size: 11px; color: #6b7280; }
+
+  /* BIG COMPARISON BAR CHART */
+  .comp-chart {
+    max-width: 1100px;
+    margin: 0 auto 60px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 32px 24px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+
+  .comp-row {
+    margin-bottom: 22px;
+  }
+
+  .comp-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dark);
+  }
+
+  .comp-label small { font-weight: 400; color: var(--muted); }
+
+  .comp-track {
+    background: #f3f4f6;
+    border-radius: 6px;
+    height: 32px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .comp-fill {
+    height: 100%;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding-left: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+  }
+
+  /* CONTEXT SECTION */
+  .context-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+    max-width: 1100px;
+    margin: 0 auto 40px;
+  }
+
+  .ctx-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .ctx-card h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    color: var(--dark);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+
+  .ctx-card p {
+    font-size: 12px;
+    color: #6b7280;
+    line-height: 1.7;
+  }
+
+  .ctx-card .big {
+    font-size: 28px;
+    font-family: 'Bebas Neue', sans-serif;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .disclaimer {
+    max-width: 1100px;
+    margin: 0 auto;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+    text-align: center;
+  }
+
+  @media (max-width: 700px) {
+    .comp-chart { padding: 20px 16px; }
+    th, td { padding: 10px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1><span class="give">GIVING</span> VS<br><span class="keep">KEEPING</span></h1>
+  <p>How much have left-leaning celebrities donated to charity over their lifetimes — and how does that compare to what they've accumulated for themselves in net worth and luxury real estate?</p>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="swatch" style="background:var(--give)"></div> Lifetime Charitable Giving (est.)</div>
+  <div class="legend-item"><div class="swatch" style="background:var(--home)"></div> Real Estate Holdings (homes)</div>
+  <div class="legend-item"><div class="swatch" style="background:var(--keep)"></div> Net Worth Retained</div>
+</div>
+
+<!-- SUMMARY BOXES -->
+<div class="summary">
+  <div class="sbox give">
+    <div class="sbox-label">Total Given to Charity</div>
+    <div class="sbox-val">~$680M</div>
+    <div class="sbox-desc">Combined estimated lifetime charitable donations across all 20 celebrities on the list</div>
+  </div>
+  <div class="sbox home">
+    <div class="sbox-label">Tied Up in Real Estate</div>
+    <div class="sbox-val">~$570M</div>
+    <div class="sbox-desc">Combined estimated value of primary residences & known luxury properties</div>
+  </div>
+  <div class="sbox keep">
+    <div class="sbox-label">Combined Net Worth</div>
+    <div class="sbox-val">~$16.7B</div>
+    <div class="sbox-desc">Total estimated accumulated wealth across all 20 celebrities (retained)</div>
+  </div>
+  <div class="sbox context">
+    <div class="sbox-label">% Given vs. Net Worth</div>
+    <div class="sbox-val">~4.1%</div>
+    <div class="sbox-desc">Average lifetime donations as a percentage of total accumulated wealth across the group</div>
+  </div>
+</div>
+
+<!-- BIG VISUAL COMPARISON -->
+<div class="section-heading">Visual Comparison</div>
+<div class="section-sub">Charity given vs. net worth retained — relative scale</div>
+
+<div class="comp-chart" id="comp-chart"></div>
+
+<!-- MAIN TABLE -->
+<div class="section-heading">Full Breakdown</div>
+<div class="section-sub">Lifetime giving · home value · net worth retained · % given</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Celebrity</th>
+        <th>Est. Lifetime Giving</th>
+        <th>Home Value</th>
+        <th>Net Worth</th>
+        <th>% Given</th>
+        <th>Giving vs. Keeping (visual)</th>
+        <th>Foundation / Cause</th>
+      </tr>
+    </thead>
+    <tbody id="main-tbody"></tbody>
+  </table>
+</div>
+
+<!-- CONTEXT CARDS -->
+<div class="section-heading">Putting It In Context</div>
+<div class="section-sub">What these numbers mean</div>
+
+<div class="context-grid">
+  <div class="ctx-card">
+    <div class="big" style="color:var(--give)">$400M+</div>
+    <h3>Oprah — The Outlier</h3>
+    <p>Oprah's lifetime giving (~$400M+) is by far the largest of the group — but it still represents only about <strong>14%</strong> of her $2.8B net worth. Her $90M Montecito estate alone is worth more than she's given away in most years combined.</p>
+  </div>
+  <div class="ctx-card">
+    <div class="big" style="color:var(--keep)">$88M</div>
+    <h3>Jay-Z & Beyoncé's Home</h3>
+    <p>Their Bel Air compound is worth an estimated $88M. Combined, their lifetime charitable giving is approximately $25–30M — meaning their single home is worth roughly <strong>3× more</strong> than everything they've given to charity combined.</p>
+  </div>
+  <div class="ctx-card">
+    <div class="big" style="color:#f59e0b)">~$83K</div>
+    <h3>Average Family Annual Income</h3>
+    <p>The average American family earns ~$83,730/year. At that rate, it would take a working family <strong>over 199,000 years</strong> to accumulate the combined net worth of these 20 celebrities ($16.7B).</p>
+  </div>
+  <div class="ctx-card">
+    <div class="big" style="color:var(--home)">4.1%</div>
+    <h3>The Giving Gap</h3>
+    <p>Across the 20 celebrities, an average of just ~4.1% of accumulated net worth has been donated to charity. By comparison, American households earning $100K+ give approximately 3–5% of income annually — but from a far smaller base.</p>
+  </div>
+</div>
+
+<div class="disclaimer">
+  ⚠ All charitable figures are estimates based on publicly reported donations from credible news sources (Forbes, Billboard, Newsweek, etc.). Many celebrities donate privately and exact totals are impossible to verify. Net worths are estimates. "Lifetime giving" reflects known, publicly reported donations only — actual figures may be higher. This chart is for informational purposes only and not an indictment of any individual's philanthropy.
+</div>
+
+<script>
+const data = [
+  {
+    name: "Oprah Winfrey", job: "Media Mogul",
+    giving: 400, home: 90, nw: 2800,
+    foundation: "Oprah Winfrey Foundation",
+    cause: "Education, women, disaster relief"
+  },
+  {
+    name: "Steven Spielberg", job: "Director/Producer",
+    giving: 100, home: 25, nw: 4700,
+    foundation: "Shoah Foundation",
+    cause: "Holocaust education, genocide prevention"
+  },
+  {
+    name: "Jay-Z", job: "Rapper/Entrepreneur",
+    giving: 15, home: 88, nw: 2500,
+    foundation: "Shawn Carter Foundation",
+    cause: "Youth education, scholarships, HBCUs"
+  },
+  {
+    name: "Beyoncé", job: "Singer/Entertainer",
+    giving: 30, home: 88, nw: 500,
+    foundation: "BeyGOOD Foundation",
+    cause: "Education, housing, economic equity"
+  },
+  {
+    name: "LeBron James", job: "NBA Star/Entrepreneur",
+    giving: 80, home: 37, nw: 1200,
+    foundation: "LeBron James Family Foundation",
+    cause: "I PROMISE School, scholarships (~$41.8M pledged)"
+  },
+  {
+    name: "Taylor Swift", job: "Singer/Songwriter",
+    giving: 30, home: 30, nw: 1100,
+    foundation: "None (direct donations)",
+    cause: "Disaster relief, food banks, education, cancer"
+  },
+  {
+    name: "George Clooney", job: "Actor/Director",
+    giving: 25, home: 13, nw: 500,
+    foundation: "Clooney Foundation for Justice",
+    cause: "Human rights, refugees, education in 40+ countries"
+  },
+  {
+    name: "Barbra Streisand", job: "Singer/Actress",
+    giving: 27, home: 15, nw: 400,
+    foundation: "Streisand Foundation (since 1986)",
+    cause: "Women, environment, civil rights, voter ed."
+  },
+  {
+    name: "Robert De Niro", job: "Actor/Producer",
+    giving: 5, home: 12.5, nw: 500,
+    foundation: "Various (no named foundation)",
+    cause: "Hurricane Sandy relief, arts, NYC causes"
+  },
+  {
+    name: "Will Smith", job: "Actor/Producer",
+    giving: 10, home: 42, nw: 350,
+    foundation: "Will & Jada Smith Family Foundation",
+    cause: "Education, health, underserved communities"
+  },
+  {
+    name: "Samuel L. Jackson", job: "Actor",
+    giving: 8, home: 17, nw: 250,
+    foundation: "Various (no named foundation)",
+    cause: "Education, arts, COVID relief"
+  },
+  {
+    name: "Katy Perry", job: "Singer",
+    giving: 4, home: 14.2, nw: 330,
+    foundation: "Various (no named foundation)",
+    cause: "LGBTQ+ causes, disaster relief, UNICEF"
+  },
+  {
+    name: "Lady Gaga", job: "Singer/Actress",
+    giving: 15, home: 22, nw: 320,
+    foundation: "Born This Way Foundation",
+    cause: "Youth mental health, anti-bullying, LGBTQ+"
+  },
+  {
+    name: "Rosie O'Donnell", job: "Comedian/Host",
+    giving: 10, home: 5, nw: 120,
+    foundation: "Rosie's Theater Kids",
+    cause: "Arts education for at-risk youth"
+  },
+  {
+    name: "John Legend", job: "Singer/Producer",
+    giving: 5, home: 17.5, nw: 75,
+    foundation: "Show Me Campaign",
+    cause: "Breaking cycle of poverty, education"
+  },
+  {
+    name: "Chrissy Teigen", job: "Model/TV Personality",
+    giving: 2, home: 17.5, nw: 75,
+    foundation: "Various (no named foundation)",
+    cause: "Food banks, GoFundMe causes, COVID relief"
+  },
+  {
+    name: "Whoopi Goldberg", job: "Actress/Host",
+    giving: 3, home: 5, nw: 60,
+    foundation: "Various (no named foundation)",
+    cause: "Homeless, AIDS, civil rights"
+  },
+  {
+    name: "Kerry Washington", job: "Actress",
+    giving: 2, home: 6.5, nw: 50,
+    foundation: "Various (no named foundation)",
+    cause: "Voter rights, racial justice, arts"
+  },
+  {
+    name: "Mark Ruffalo", job: "Actor/Activist",
+    giving: 2, home: 3.5, nw: 40,
+    foundation: "Water Defense (co-founded)",
+    cause: "Environmental activism, clean water"
+  },
+  {
+    name: "Cher", job: "Singer/Actress",
+    giving: 8, home: 100, nw: 360,
+    foundation: "Various (no named foundation)",
+    cause: "Veterans, children's hospitals, disaster relief"
+  },
+];
+
+// Sort by net worth desc
+data.sort((a, b) => b.nw - a.nw);
+
+const maxNW = 4700;
+
+// ---- BIG VISUAL COMPARISON ----
+const compChart = document.getElementById('comp-chart');
+
+data.forEach(d => {
+  const total = d.nw; // treat NW as 100%
+  const givePct = Math.min((d.giving / total) * 100, 100);
+  const homePct = Math.min((d.home / total) * 100, 100);
+  const keepPct = Math.max(100 - givePct - homePct, 0);
+
+  const giveWidth = Math.pow(d.giving / maxNW, 0.45) * 100;
+  const nwWidth = Math.pow(d.nw / maxNW, 0.45) * 100;
+
+  const row = document.createElement('div');
+  row.className = 'comp-row';
+  row.innerHTML = `
+    <div class="comp-label">
+      <span>${d.name} <small>(${d.job})</small></span>
+      <span style="color:var(--muted);font-size:11px">NW: ${d.nw >= 1000 ? '$'+(d.nw/1000).toFixed(1)+'B' : '$'+d.nw+'M'} | Given: $${d.giving}M | Home: $${d.home}M</span>
+    </div>
+    <div class="comp-track">
+      <div class="comp-fill" style="width:${nwWidth}%;background:#f3f4f6;position:absolute;top:0;left:0;height:100%;z-index:0"></div>
+      <!-- Stacked segments -->
+      <div style="position:absolute;top:0;left:0;height:100%;width:${nwWidth}%;display:flex;gap:2px;border-radius:6px;overflow:hidden">
+        <div style="width:${givePct}%;background:var(--give);height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;min-width:${givePct > 3 ? 'auto' : '0'};overflow:hidden;white-space:nowrap">${givePct >= 4 ? Math.round(givePct)+'%' : ''}</div>
+        <div style="width:${homePct}%;background:var(--home);height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;overflow:hidden;white-space:nowrap">${homePct >= 4 ? Math.round(homePct)+'%' : ''}</div>
+        <div style="flex:1;background:var(--keep);height:100%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:white;overflow:hidden;white-space:nowrap">${keepPct >= 5 ? Math.round(keepPct)+'% kept' : ''}</div>
+      </div>
+    </div>
+  `;
+  compChart.appendChild(row);
+});
+
+// Legend inside chart
+const legendDiv = document.createElement('div');
+legendDiv.style = 'display:flex;gap:16px;flex-wrap:wrap;margin-top:16px;font-size:11px;font-weight:600;';
+legendDiv.innerHTML = `
+  <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;background:var(--give);border-radius:3px;display:inline-block"></span>Charity Given</span>
+  <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;background:var(--home);border-radius:3px;display:inline-block"></span>Real Estate</span>
+  <span style="display:flex;align-items:center;gap:6px"><span style="width:12px;height:12px;background:var(--keep);border-radius:3px;display:inline-block"></span>Net Worth Retained</span>
+  <span style="color:#9ca3af;font-weight:400">— Bar width = relative net worth. Sections = % breakdown within that worth.</span>
+`;
+compChart.appendChild(legendDiv);
+
+// ---- MAIN TABLE ----
+const tbody = document.getElementById('main-tbody');
+
+data.forEach((d, i) => {
+  const pctGiven = ((d.giving / d.nw) * 100).toFixed(1);
+  const pctKept = (100 - parseFloat(pctGiven) - ((d.home / d.nw) * 100)).toFixed(1);
+
+  const giveW = Math.min(parseFloat(pctGiven) * 3, 50); // visual only
+  const homeW = Math.min(((d.home / d.nw) * 100) * 3, 30);
+  const keepW = 100 - giveW - homeW;
+
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td style="color:#ccc;font-size:12px;width:32px">${i+1}</td>
+    <td>
+      <div class="name">${d.name}</div>
+      <div class="job">${d.job}</div>
+    </td>
+    <td><span style="color:var(--give);font-weight:700">$${d.giving}M</span></td>
+    <td><span style="color:var(--home);font-weight:700">$${d.home}M</span></td>
+    <td class="nw-val">${d.nw >= 1000 ? '$'+(d.nw/1000).toFixed(1)+'B' : '$'+d.nw+'M'}</td>
+    <td>
+      <div class="pct-give">${pctGiven}%</div>
+      <div style="font-size:10px;color:var(--muted)">${pctKept}% kept</div>
+    </td>
+    <td style="min-width:140px">
+      <div class="bar-stack">
+        <div class="bar-give" style="width:${giveW}%"></div>
+        <div class="bar-home" style="width:${homeW}%"></div>
+        <div class="bar-keep" style="flex:1"></div>
+      </div>
+    </td>
+    <td>
+      <div class="foundation">${d.foundation}</div>
+      <div style="font-size:10px;color:#9ca3af;margin-top:2px">${d.cause}</div>
+    </td>
+  `;
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>
